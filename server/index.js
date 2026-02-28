@@ -1,5 +1,8 @@
-require('dotenv').config();
+const path = require('path');
+const fs = require('fs');
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 const express = require('express');
+const { fetchChannelVideos } = require('./youtube');
 const { MongoClient, ObjectId } = require('mongodb');
 const bcrypt = require('bcryptjs');
 const cors = require('cors');
@@ -10,6 +13,11 @@ app.use(express.json({ limit: '10mb' }));
 
 const URI = process.env.REACT_APP_MONGODB_URI || process.env.MONGODB_URI || process.env.REACT_APP_MONGO_URI;
 const DB = 'chatapp';
+
+if (!URI || typeof URI !== 'string' || !URI.startsWith('mongodb')) {
+  console.error('Missing or invalid MongoDB URI. Set REACT_APP_MONGODB_URI in .env');
+  process.exit(1);
+}
 
 let db;
 
@@ -47,7 +55,7 @@ app.get('/api/status', async (req, res) => {
 
 app.post('/api/users', async (req, res) => {
   try {
-    const { username, password, email } = req.body;
+    const { username, password, email, firstName, lastName } = req.body;
     if (!username || !password)
       return res.status(400).json({ error: 'Username and password required' });
     const name = String(username).trim().toLowerCase();
@@ -58,6 +66,8 @@ app.post('/api/users', async (req, res) => {
       username: name,
       password: hashed,
       email: email ? String(email).trim().toLowerCase() : null,
+      firstName: firstName ? String(firstName).trim() : null,
+      lastName: lastName ? String(lastName).trim() : null,
       createdAt: new Date().toISOString(),
     });
     res.json({ ok: true });
@@ -76,7 +86,58 @@ app.post('/api/users/login', async (req, res) => {
     if (!user) return res.status(401).json({ error: 'User not found' });
     const ok = await bcrypt.compare(password, user.password);
     if (!ok) return res.status(401).json({ error: 'Invalid password' });
-    res.json({ ok: true, username: name });
+    res.json({
+      ok: true,
+      username: name,
+      firstName: user.firstName || null,
+      lastName: user.lastName || null,
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ── YouTube channel data ─────────────────────────────────────────────────────
+const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY || process.env.REACT_APP_YOUTUBE_API_KEY;
+
+app.post('/api/youtube/channel-data', async (req, res) => {
+  if (!YOUTUBE_API_KEY) {
+    return res.status(503).json({ error: 'YouTube API key not configured. Add YOUTUBE_API_KEY to .env' });
+  }
+  try {
+    const { channelUrl, maxVideos = 10 } = req.body;
+    if (!channelUrl || typeof channelUrl !== 'string') {
+      return res.status(400).json({ error: 'channelUrl required' });
+    }
+    const data = await fetchChannelVideos(channelUrl, Math.min(Number(maxVideos) || 10, 100), YOUTUBE_API_KEY);
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/youtube/save-sample', (req, res) => {
+  try {
+    const { data } = req.body;
+    if (!data || !data.channelUrl || !data.channelUrl.includes('veritasium')) {
+      return res.status(400).json({ error: 'Only Veritasium channel data can be saved as sample' });
+    }
+    const publicPath = path.join(__dirname, '..', 'public', 'veritasium_channel_data.json');
+    fs.writeFileSync(publicPath, JSON.stringify(data, null, 2), 'utf8');
+    res.json({ ok: true, path: 'public/veritasium_channel_data.json' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/generate-image', async (req, res) => {
+  try {
+    const { prompt, imageData } = req.body;
+    if (!prompt || typeof prompt !== 'string') {
+      return res.status(400).json({ error: 'prompt required' });
+    }
+    // Placeholder: real implementation would call an image generation API (e.g. Imagen, Stability, Replicate)
+    res.json({ error: 'Image generation not configured. Add an image generation API to enable this feature.', imageBase64: null });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

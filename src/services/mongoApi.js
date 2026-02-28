@@ -7,15 +7,18 @@ const api = async (path, options = {}) => {
   });
   const text = await res.text();
   if (!res.ok) throw new Error(text || res.statusText);
+  if (text.trim().startsWith('<')) {
+    throw new Error('Backend returned HTML instead of JSON. Is the server running? Start it with: npm run server');
+  }
   return text ? JSON.parse(text) : {};
 };
 
 // ── Users ────────────────────────────────────────────────────────────────────
 
-export const createUser = async (username, password, email = '') => {
+export const createUser = async (username, password, email = '', firstName = '', lastName = '') => {
   await api('/api/users', {
     method: 'POST',
-    body: JSON.stringify({ username, password, email }),
+    body: JSON.stringify({ username, password, email, firstName, lastName }),
   });
 };
 
@@ -24,7 +27,13 @@ export const findUser = async (username, password) => {
     method: 'POST',
     body: JSON.stringify({ username, password }),
   });
-  return data.ok ? { username: data.username } : null;
+  return data.ok
+    ? {
+        username: data.username,
+        firstName: data.firstName || null,
+        lastName: data.lastName || null,
+      }
+    : null;
 };
 
 // ── Sessions ─────────────────────────────────────────────────────────────────

@@ -975,3 +975,169 @@
 .chat-empty-state p {
   margin: 0;
 }
+
+/* ── Metric vs time chart (YouTube JSON tool) ───────────────────────────── */
+.metric-vs-time-chart {
+  margin: 1rem 0 0.4rem;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+}
+
+.metric-chart-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.metric-chart-actions button {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+}
+
+.metric-chart-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.metric-chart-modal {
+  background: #1a1a2e;
+  border-radius: 16px;
+  padding: 1.5rem;
+  max-width: 90vw;
+  max-height: 90vh;
+  overflow: auto;
+}
+
+.metric-chart-modal h4 {
+  margin: 0 0 1rem;
+  color: #fff;
+}
+
+.metric-chart-close {
+  margin-top: 12px;
+  padding: 8px 16px;
+  background: #333;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* ── Play video card ───────────────────────────────────────────────────── */
+.play-video-card {
+  margin: 0.75rem 0;
+}
+
+.play-video-link {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  text-decoration: none;
+  color: #fff;
+  max-width: 320px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.play-video-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 215, 0, 0.4);
+}
+
+.play-video-thumb {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.play-video-title {
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+/* ── Enlargable image (generateImage tool) ─────────────────────────────── */
+.enlargable-image-wrap {
+  margin: 0.75rem 0;
+}
+
+.enlargable-image-thumb {
+  max-width: 280px;
+  max-height: 200px;
+  object-fit: contain;
+  border-radius: 10px;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.enlargable-image-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.enlargable-image-actions button {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+}
+
+.enlargable-image-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.enlargable-image-modal {
+  max-width: 95vw;
+  max-height: 95vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.enlargable-image-modal img {
+  max-width: 100%;
+  max-height: 85vh;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.enlargable-image-modal-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.enlargable-image-modal-actions button {
+  padding: 8px 16px;
+  background: #333;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
